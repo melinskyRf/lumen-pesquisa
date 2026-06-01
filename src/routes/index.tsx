@@ -45,7 +45,40 @@ function Index() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-background text-foreground">
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-background text-foreground">
+      {/* Planet at the bottom with atmospheric glow */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-0 flex justify-center">
+        <div className="relative w-full max-w-6xl">
+          {/* Atmospheric glow */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.4, ease: "easeOut" }}
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-[420px] translate-y-1/3"
+            style={{
+              background:
+                "radial-gradient(120% 80% at 50% 100%, rgba(96,165,250,0.35) 0%, rgba(59,130,246,0.18) 30%, rgba(59,130,246,0) 65%)",
+              filter: "blur(8px)",
+            }}
+          />
+          <motion.img
+            src={planet}
+            alt=""
+            aria-hidden
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.2, ease: "easeOut" }}
+            className="relative w-full translate-y-[55%] select-none"
+          />
+          {/* Soft fade so the planet melts into the background */}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-background to-transparent"
+          />
+        </div>
+      </div>
+
       <header className="flex items-center justify-between px-6 py-4">
         <span className="text-sm font-medium">Lumen</span>
         <div className="flex items-center gap-2">
