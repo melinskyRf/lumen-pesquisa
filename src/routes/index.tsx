@@ -79,7 +79,7 @@ function Index() {
         </div>
       </div>
 
-      <header className="flex items-center justify-between px-6 py-4">
+      <header className="relative z-10 flex items-center justify-between px-6 py-4">
         <span className="text-sm font-medium">Lumen</span>
         <div className="flex items-center gap-2">
           {!loading && user && (
@@ -110,7 +110,7 @@ function Index() {
         </div>
       </header>
 
-      <section className="flex flex-1 flex-col items-center justify-center px-6 pb-32">
+      <section className="relative z-10 flex flex-1 flex-col items-center justify-center px-6 pb-32">
         <motion.h1
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
