@@ -1,7 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Loader2 } from "lucide-react";
+
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -9,7 +11,8 @@ export const Route = createFileRoute("/")({
       { title: "Lumen — Pesquisas inteligentes" },
       {
         name: "description",
-        content: "Insira qualquer tema e receba um relatório completo, com fontes e análise.",
+        content:
+          "Insira qualquer tema e receba um relatório completo, com análise e insights.",
       },
     ],
   }),
@@ -27,25 +30,52 @@ const examples = [
 
 function Index() {
   const navigate = useNavigate();
+  const { user, loading, signOut } = useAuth();
   const [query, setQuery] = useState("");
 
   const submit = (q: string) => {
     const value = q.trim();
     if (!value) return;
-    navigate({ to: "/report", search: { q: value } });
+    if (!user) {
+      navigate({ to: "/auth" });
+      return;
+    }
+    navigate({ to: "/chat", search: { q: value } });
   };
 
   return (
     <main className="flex min-h-screen flex-col bg-background text-foreground">
-      {/* Top bar */}
       <header className="flex items-center justify-between px-6 py-4">
         <span className="text-sm font-medium">Lumen</span>
-        <button className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:opacity-90">
-          Entrar
-        </button>
+        <div className="flex items-center gap-2">
+          {!loading && user && (
+            <button
+              onClick={() => navigate({ to: "/chat", search: {} })}
+              className="rounded-full border border-border px-3.5 py-1.5 text-xs font-medium transition hover:bg-surface"
+            >
+              Histórico
+            </button>
+          )}
+          {loading ? (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          ) : user ? (
+            <button
+              onClick={() => signOut()}
+              className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:opacity-90"
+            >
+              Sair
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate({ to: "/auth" })}
+              className="rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background transition hover:opacity-90"
+            >
+              Entrar
+            </button>
+          )}
+        </div>
       </header>
 
-      {/* Center stage */}
       <section className="flex flex-1 flex-col items-center justify-center px-6 pb-32">
         <motion.h1
           initial={{ opacity: 0, y: 6 }}
@@ -56,7 +86,6 @@ function Index() {
           O que você quer pesquisar hoje?
         </motion.h1>
 
-        {/* Composer */}
         <motion.form
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
@@ -92,7 +121,6 @@ function Index() {
           </div>
         </motion.form>
 
-        {/* Examples */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -111,7 +139,7 @@ function Index() {
         </motion.div>
 
         <p className="mt-10 text-center text-xs text-muted-foreground">
-          Relatórios estruturados com fontes verificáveis.
+          Relatórios estruturados gerados por IA, salvos no seu histórico.
         </p>
       </section>
     </main>
