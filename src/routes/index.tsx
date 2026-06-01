@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
 
 import { useAuth } from "@/hooks/use-auth";
+import planet from "@/assets/planet.png";
 
 export const Route = createFileRoute("/")({
   head: () => ({
