@@ -15,20 +15,21 @@ Formate SEMPRE a resposta em Markdown com esta estrutura:
 
 Seja específico, evite floreios e use linguagem editorial. Quando o usuário fizer perguntas de acompanhamento, responda de forma conversacional mantendo o rigor analítico (sem repetir toda a estrutura se não fizer sentido).`;
 
-async function callLovableAI(
+async function requestCompletion(
   messages: { role: string; content: string }[],
 ): Promise<string> {
-  const apiKey = process.env.LOVABLE_API_KEY;
-  if (!apiKey) throw new Error("Serviço de IA indisponível no momento.");
+  const apiKey = process.env.AI_API_KEY;
+  const endpoint = process.env.AI_CHAT_URL;
+  if (!apiKey || !endpoint) throw new Error("Serviço de IA indisponível no momento.");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
+      model: process.env.AI_MODEL || "google/gemini-2.5-flash",
       messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
     }),
   });
@@ -98,7 +99,7 @@ export const generateResearch = createServerFn({ method: "POST" })
       content: textFromParts(m.parts),
     }));
 
-    const assistant = await callLovableAI(aiMessages);
+    const assistant = await requestCompletion(aiMessages);
 
     const { data: assistantMsg, error: aErr } = await supabase
       .from("messages")
